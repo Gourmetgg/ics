@@ -1,0 +1,131 @@
+# Machine-Level Representation of Programs
+## A History Perspective
+![alt text](add/be037001bc667697cd0879a34d1763d8.jpg)
+![alt text](add/d821b96078f84ace79c0ce371d49d7cb.jpg)
+
+## Program Encodings
+![alt text](add/c0d7456bfeda498936c0b71930623210.jpg)
+### Machine-Level Code
+First, the format and behavior of a machine-level program is defined by ISA. Second, the memory addresses used by a machine-level program are virtual addresses.
+
+### Data Formats
+Intel use the term "word" to refer to a 16-bit data type.
+![alt text](add/612ceb478fa6a3eb4d8789db4819bfbe.jpg)
+
+### Accessing Information
+![alt text](add/68f9f104aa1452534dafd3900299083a.jpg)
+immediate, register, memory. Imm($r_b$, $r_i$, s).
+
+### Data Movement Instruction
+For most cases, the $MOV$ instructions will only update the specific register bytes or memory locations indicated by the destination operand. The only exception is that when movl has a register as the destination, it will also set the high-order 4 bytes of the register to 0.
+movz (zeroextend)
+movs (signextend)
+cltq (signextend %rax)
+push; pop
+leaq
+cqto convert to oct word(Intel refers to a 16-byte quantity as an oct word)
+![alt text](add/d9de03997bce13152c36beed24db5f8a.jpg)
+
+## Control
+### condition codes
+CF, ZF, SF, OF
+CMP and TEST
+SET
+![alt text](add/a657143d579bf2b1dd9e4584d6942fd5.jpg)
+Direct jump: use label
+Indirect jump: *Operand
+### Jump Instruction Encodings
+use offset or absolute address.
+
+### Conditional Branches
+
+#### Conditional Control
+![alt text](add/cf84f6d2c8a8432b61a3228a3cb790ca.jpg)
+#### Conditional Moves
+![alt text](add/7df3a5aab9c22e42cf7927d3140b4ee7.jpg)
+Unlike Conditional Jump, conditional move no need to predict.
+![alt text](add/7a3e94adf9b1733df3db26aa4988cabf.jpg)
+However, if one side could make error or huge computation, this doesn't work anymore.
+
+### Loops
+#### Do-While Loops
+![alt text](add/7faf75cd7f5caa9159491b516ff7a4af.jpg)
+
+#### While Loops
+![alt text](add/70d018aae49c9082d7ee7c59b2dd7cb3.jpg)
+![alt text](add/840426c9817a6bdf1b7b9d3414c88e84.jpg)
+
+#### For Loops
+![alt text](add/176ded7e0b188b3781d670b12aab569f.jpg)
+
+#### Switch Statements
+jump table
+![alt text](add/9cdb6f2e8dc3ef0820342cf269a04679.jpg)
+![alt text](add/feb0c685470b63d60deca58dfac98d25.jpg)
+We should make all cases begin with 0, and define the default things. 
+
+## Procedures
+When we call a function, we need pass control, pass data, allocate and deallocate memory.
+
+### The Run-Time Stack
+%rsp only hold the address of the top-down of the stack.
+![alt text](add/2fd72b76e9e03a3c3faae4b75fd7218a.jpg)
+
+### Control Transfer
+![alt text](add/d344722cf13b7ae1037e98a822ee004e.jpg)
+![alt text](add/f0f864e108834eb9311d2f94f80ad35c.jpg)
+
+### Data Transfer
+When a function haas more than six integral arguments, the other ones are passed on the stack.
+
+![alt text](add/42f3e78d49c97519a04baeff53d1a566.jpg)
+
+### Local Storage on the Stack
+Sometimes, local data mustbe stored in memory. Common cases of this include these:
+1. There are not enough registers to hold all of the local data.
+2. The address operator '&' is applied to a local variable, and hence we must be able to generate an address for it.
+3. Some of the local variables are arrays or structures and hence must be accesses by array or structure references. We will discuss this possibility when we describe how arrays and structures are allocated.
+   
+### Local Storage in Registers
+By convention, registers %rbx, %rbp, and %r12-%r15 are classified as callee-saved register. Function should ensure they hold same value when call back. However, caller-saved register can be modified by any function.
+
+### Recursive Procedures
+![alt text](add/a3af78fcfb5c9cca66fc3d12b650a430.jpg)
+
+## Array Allocation and Access
+![alt text](add/ad2bc33eefecf498845ede9b0c551c03.jpg)
+
+## Heterogeneous Data Structures
+### Structures and Unions
+Unlike structure, union only store one member each time. But we can use union to save bytes.
+![alt text](add/b45e498a378280d04a1cf8d6e04a6f4c.jpg)
+like this one, only store data in the leaf.
+
+### Data Alignment
+Data be aligned to improve memory system performance.
+
+    .align 8
+
+## Combining Control and Data in Machine-Level Programs
+
+### Out-of-Bounds Memory References and Buffer Overflow
+Out of Bounds: C does not perform any bounds checking for array references.
+Buffer Overflow: Typically, some character array is allocated on the stack to hold a string, but the size of the string exceeds the space allocated for the array.
+
+### Thwarting Buffer Overflow Attacks
+#### Stack Randomization
+Make the position of the stack vary from one run of a program to another.
+
+#### Stack Corruption Detection
+The idea is to store canary value in the stack frame between any local buffer and the rest of the stack state.
+
+    movq %s:40, %rax
+
+#### Limiting Executable Code Regions
+In the typical programs, only the portion of memory holding the code generated by the compiler need to be executable. The other portions can be restricted to allow just reading and writing.
+
+### Supporting Variable-Size Stack Frames
+Use %rbp to serve as a frame pointer
+
+## Floating Point Code
+![alt text](add/80f82630df9dc31b31eb1d6cfb0237fb.jpg)
